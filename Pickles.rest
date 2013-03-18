@@ -13,6 +13,8 @@ It's useful to be able to support accessing databases from both Python
 - Eventually, ZODB may support other languages, especially Javascript.
   It would be a shame if we could support Javascript but not Python 2.
 
+- Some ZODB users have massive databases which cannot be easily (or even realistically) go through a migration process before moving to Python 3
+
 Issues
 ======
 
@@ -50,4 +52,3 @@ Python2 pickle with name conversion
     Python 3 requires the byte->unicode DWIM.
 
     This is a case we can't handle.
-
