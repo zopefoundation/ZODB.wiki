@@ -1,2 +1,3 @@
-[[PyCon 2013 Sprinting]]
-[[Pickles]]
+* [[PyCon 2013 Sprinting]]
+
+* [[Pickles]]
