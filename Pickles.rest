@@ -19,7 +19,7 @@ Issues
 1. Python 3 uses different pickling codes than Python 2.  In particular,
    the Python 2 bytes (STRING, BINSTRING, and SHORTBINSTRING) are
    DWIMilly interpreted as text in some encoding.  Python 3 saves bytes
-   with a Python 3-specific bytecode.
+   with a Python 3-specific bytecode (BYTES and BINBYTES).
 
 2. Names (attribute, and global) in Python 3 are unicode in Python 3
    but bytes in Python 2.
