@@ -6,3 +6,4 @@
 * DB analysis script: identify inconsistent use of 'str' vs. 'unicode' for attribute values.
 * DB conversion script: automate cleanup of those uses
 * DB conversion script: convert global / attr names to Unicode?
+* Convert 'zodbdocs' SVN repository to Github
