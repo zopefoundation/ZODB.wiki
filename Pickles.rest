@@ -43,3 +43,11 @@ Python2 pickle with name conversion
    - Note that Python 2 attributes can be stored as unicode.  (They
      can only be accessed with attribute notation if they're ASCII.)
 
+  Issues:
+
+  - Cookie.Morsel is a dict subclass that has unicode keys on Python
+    3, but byte keys in Python 2.  Reading a Python 2 Morsel pickle in
+    Python 3 requires the byte->unicode DWIM.
+
+    This is a case we can't handle.
+
