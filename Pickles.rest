@@ -52,3 +52,53 @@ Python2 pickle with name conversion
     Python 3 requires the byte->unicode DWIM.
 
     This is a case we can't handle.
+
+  - People often use "names" (aka "native strings") for dictionary
+    keys. If we want interoperability between Python 2 and Python 3,
+    then it would be bad if in in Python 2, a user did::
+
+        >>> foo['bar'] = 1
+
+    and then in Python 3:
+
+        >>> foo['bar']
+
+    raised a KeyError.  After discussing this a bit, we think this may
+    be fatal.
+
+explicit binary for Python 2
+  In this option, we create an explicit binary type for Python 2,
+  probably as a subclass of str.  We'll define the type in Python 3 as
+  an aliase for bytes.
+
+  Application authors will need to analyze their applications and
+  replace true binary strings with instances of this new type.  (This
+  includes object ids and tids.)
+
+  In Python 2, we fork pickle and cPickle and add support for protocol
+  3 such that the new pickle byte codes for bytes are used for the new
+  Python 2 binary type.
+
+  In Python 3, we'll just use bytes.
+
+  Pros:
+
+  - We don't need for fork the Python 3 pickle code.  We'll still need
+    a ``noload()`` implementation, but not for strings issues.  We can
+    probably do this via subclassing, which should be much less of a
+    maintenance burden.
+
+  - We don't need to worry about trying to spot names used for
+    attribute names and dictionary keys.
+
+  - We'll be explicit about what's binary and what's unicode.
+
+  Cons:
+
+  - We fork Python 2's pickle and cPickle, but these are unlikely to
+    change, so there's far less risk than forking the Python 3
+    versions.
+
+  - Application developers need to use the new binary type.  Some
+    developer action will be required no matter what we do.
+
