@@ -10,4 +10,4 @@
   (see https://github.com/zopefoundation/zodbdocs) [Tres]
 * Test that a "straddling" app (e.g., a Pyramid-scaffold-generated one)
   can write data under Python2 which can be read under Py3k, and vice versa (see https://github.com/pumazi/zodb-testcase) [Michael, Tres]
-* Figure out how to straddle [[Pickles]] across Python2 / Py3k [Jim,Tres]
+* Figure out how to straddle [[Pickles]] across Python2 / Py3k [Jim,Tres,LeoRochael]
