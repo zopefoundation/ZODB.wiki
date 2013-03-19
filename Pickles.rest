@@ -163,4 +163,9 @@ Pros:
 
 Cons:
 
-  - TBD
+  - We may have to maintain a fork of the Py3k pickle module (in order to
+    force using the ols STRING/BINSTRING/SHORT_BINSTRING opcodes).
+
+  - Many values unpickled from Python 2 ``str`` which would be created
+    to "normal" Unicode text cleanly (i.e., they were either ASCII or else
+    latin-1 already) will get marked as "needing fixing".
