@@ -13,7 +13,8 @@ It's useful to be able to support accessing databases from both Python
 - Eventually, ZODB may support other languages, especially Javascript.
   It would be a shame if we could support Javascript but not Python 2.
 
-- Some ZODB users have massive databases which cannot be easily (or even realistically) go through a migration process before moving to Python 3
+- Some ZODB users have **massive** databases which cannot be easily (or even
+  realistically) go through a migration process before moving to Python 3
 
 Issues
 ======
@@ -21,7 +22,12 @@ Issues
 1. Python 3 uses different pickling codes than Python 2.  In particular,
    the Python 2 bytes (STRING, BINSTRING, and SHORTBINSTRING) are
    DWIMilly interpreted as text in some encoding.  Python 3 saves bytes
-   with a Python 3-specific bytecode (BYTES and BINBYTES).
+   with a Python 3-specific bytecode (BYTES and BINBYTES). "unicode" data
+   in Python 2 and "str" data in Python 3 is saved as UNICODE and BINUNICODE.
+
+   The BIN... prefix in these pickling codes refers to the pickle format
+   of the data and not to the actual data they represent, and can be ignored
+   for the purposes of this discussion.
 
 2. Names (attribute, and global) in Python 3 are unicode in Python 3
    but bytes in Python 2.
@@ -30,9 +36,11 @@ Proposals
 =========
 
 Python2 pickle with name conversion
-   Read and store byte data using Python 2 byte codes using a forked
-   version of pickle, zodbpickle.  Fix up names when necessary in
-   Python 3.
+-----------------------------------
+
+Read and store byte data using Python 2 byte codes using a forked
+version of pickle, zodbpickle.  Fix up names when necessary in
+Python 3.
 
    - When finding globals or setting instance state, convert byte
      names to unicode using an ascii encoding.
@@ -45,7 +53,7 @@ Python2 pickle with name conversion
    - Note that Python 2 attributes can be stored as unicode.  (They
      can only be accessed with attribute notation if they're ASCII.)
 
-  Issues:
+Issues:
 
   - Cookie.Morsel is a dict subclass that has unicode keys on Python
     3, but byte keys in Python 2.  Reading a Python 2 Morsel pickle in
@@ -64,24 +72,34 @@ Python2 pickle with name conversion
         >>> foo['bar']
 
     raised a KeyError.  After discussing this a bit, we think this may
-    be fatal.
+    be fatal. Specially in presence of code like:
 
-explicit binary for Python 2
-  In this option, we create an explicit binary type for Python 2,
-  probably as a subclass of str.  We'll define the type in Python 3 as
-  an aliase for bytes.
+        >>> foo = dict(bar=1)
 
-  Application authors will need to analyze their applications and
-  replace true binary strings with instances of this new type.  (This
-  includes object ids and tids.)
+    or even:
 
-  In Python 2, we fork pickle and cPickle and add support for protocol
-  3 such that the new pickle byte codes for bytes are used for the new
-  Python 2 binary type.
+        >>> foo = dict(**kw)
 
-  In Python 3, we'll just use bytes.
+    which cannot be easily fixed in python 2 by explicitly using `b'bar'` notation.
 
-  Pros:
+Explicit binary for Python 2
+----------------------------
+
+In this option, we create an explicit binary type for Python 2,
+probably as a subclass of str.  We'll define the type in Python 3 as
+an aliase for bytes.
+
+Application authors will need to analyze their applications and
+replace true binary strings with instances of this new type.  (This
+includes object ids and tids.)
+
+In Python 2, we fork pickle and cPickle and add support for protocol
+3 such that the new pickle byte codes for bytes are used for the new
+Python 2 binary type.
+
+In Python 3, we'll just use bytes.
+
+Pros:
 
   - We don't need for fork the Python 3 pickle code.  We'll still need
     a ``noload()`` implementation, but not for strings issues.  We can
@@ -93,7 +111,7 @@ explicit binary for Python 2
 
   - We'll be explicit about what's binary and what's unicode.
 
-  Cons:
+Cons:
 
   - We fork Python 2's pickle and cPickle, but these are unlikely to
     change, so there's far less risk than forking the Python 3
@@ -102,3 +120,47 @@ explicit binary for Python 2
   - Application developers need to use the new binary type.  Some
     developer action will be required no matter what we do.
 
+
+Explicit, but transitional, Native string for Python 3
+------------------------------------------------------
+
+The purpose of this option is to allow full round-trip for data between Python 2 and 3 without loss of
+information, but preserving full functionality, allowing applications in large clusters to run with a mix of both versions, while also permitting data migration without system downtime.
+
+This option must be combined with the option "Explicit binary for Python 2" above, but not with the option "Python2 pickle with name conversion".
+
+In this option, STRING data is unpickled in Python 3 not as "str" (unicode),
+but as a str subclass called Native, after being decoded from bytes through the "latin-1" encoding.
+
+The purpose of using "latin-1" is preserving all the byte values in the decoded unicode, so that application code can then choose to either re-decode it to pure unicode in the correct encoding, or encode it to pure bytes.
+
+This Native subclass behaves exactly like "str" (unicode) in Python 3, except that it pickles as STRING (by re-encoding it through "latin-1"), thereby preserving the same information when it is unpickled under Python 2.
+
+This Native class would also serve as a "marker" on the respective data that a string needs to be converted to either Unicode or Bytes, while still behaving like str (unicode) for all Python 3 purposes, including acting as keys in the __dict__ state of objects, permitting normal attribute access.
+
+It doesn't need to contain actually any methods, though it could get methods that help in conversion, like .__bytes__() (which would encode through 'latin-1', recovering the original "bytes" value) or .recode(encoding), which would be used when a string in python was actually meant as text in an encoding different than 'latin-1'.
+
+Under Python 2, STRING pickles would be unpickled normally: as "str" (i.e. what Python 3 calls bytes).
+
+A package implementing this option would not be necessary for applications that start on Python 3, and it could be removed from applications that started in Python 2 but successfully migrated all their data.
+
+Removing the package (or configuration) implementing this option from an application would simply revert it to the current pickle behavior.
+
+Pros:
+
+  - We don't need to worry about trying to spot names used for
+    attribute names and dictionary keys.
+
+  - We'll be explicit about what's binary and what's unicode.
+
+  - We don't do any DWIM guessing on the type of STRING pickles and yet obtain
+    a fully functional "str" (unicode) subclass that is equivalent to "str" for
+    all intents and purposes within Python 3.
+
+  - Full round-trip between Python 2 and 3 without information loss, allowing
+    version straddling on a live application, and allowing data migration on a
+    live (production) system.
+
+Cons:
+
+  - TBD
