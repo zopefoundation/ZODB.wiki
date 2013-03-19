@@ -120,6 +120,9 @@ Cons:
   - Application developers need to use the new binary type.  Some
     developer action will be required no matter what we do.
 
+Implemented on a branch:  see
+https://github.com/zopefoundation/zodbpickle/tree/py2_explicit_bytes
+
 
 Explicit, but transitional, Native string for Python 3
 ------------------------------------------------------
