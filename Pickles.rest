@@ -59,7 +59,7 @@ Python2 pickle with name conversion
 
         >>> foo['bar'] = 1
 
-    and then in Python 3:
+    and then in Python 3::
 
         >>> foo['bar']
 
