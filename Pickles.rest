@@ -141,11 +141,11 @@ This Native subclass behaves exactly like "str" (unicode) in Python 3, except th
 
 This Native class would also serve as a "marker" on the respective data that a string needs to be converted to either Unicode or Bytes, while still behaving like str (unicode) for all Python 3 purposes, including acting as keys in the __dict__ state of objects, permitting normal attribute access.
 
-It doesn't need to contain actually any methods, though it could get methods that help in conversion, like .__bytes__() (which would encode through 'latin-1', recovering the original "bytes" value) or .recode(encoding), which would be used when a string in python was actually meant as text in an encoding different than 'latin-1'.
+It doesn't need to contain actually any methods, though it could get methods that help in conversion, like `.__bytes__()` (which would encode through 'latin-1', recovering the original "bytes" value) or `.recode(encoding)` (or perhaps `.decode(encoding)`), which would be used when a string in Python 2 was actually meant as text in an encoding different than 'latin-1'.
 
-Under Python 2, STRING pickles would be unpickled normally: as "str" (i.e. what Python 3 calls bytes).
+Under Python 2, STRING pickles would be unpickled also as a Native class, which extends as "str" (i.e. what Python 3 calls bytes). They would behave like normal (byte) strings under Python 2, including behaving correctly as attribute names under the `__dict__` of objects, but would function as markers that allow users to detect, under Python 2, that a Native string needs to be migrated to either bytes or unicode. Like their Python 3 counterparts, the Python 2 Native type could also get convenience functions `.__bytes__()` (returning the explicit Python 2 "bytes" type from the previous proposal) and `.recode(encoding)` (returning an explicit "unicode" type).
 
-A package implementing this option would not be necessary for applications that start on Python 3, and it could be removed from applications that started in Python 2 but successfully migrated all their data.
+A package implementing this option would not be necessary for applications that start on Python 3, and it could be removed from applications that started in Python 2 but successfully migrated all their data and are now running under Python 3.
 
 Removing the package (or configuration) implementing this option from an application would simply revert it to the current pickle behavior.
 
