@@ -2,7 +2,7 @@
 More flexible conflict resolution
 =================================
 
-**Need to think about this some more** It would be really great to
+**Need to think about this some more.** It would be really great to
  figure out how to deal with conflicts involving multiple objects,
  most ntably BTree bucket splits.  When I started drafting this, My
  plan was to simply move conflict-resolution to the client, but when
