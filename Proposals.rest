@@ -1,1 +1,1 @@
-- `Pickles`_
+- `Pickles <Pickles>`_
