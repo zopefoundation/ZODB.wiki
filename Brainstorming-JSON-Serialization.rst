@@ -21,7 +21,7 @@ Some ideas I've thought about.
 
   - Other ids are external/persistent references.
 
-- When an object id references to multiple items internally, it's
+- When an object is referenced multiple times internally, it's
   wrapped in an object with properties ``__shared_id__``, with an
   integer value assigning the id, and ``__shared_value__`` who's value
   is the shared data,
