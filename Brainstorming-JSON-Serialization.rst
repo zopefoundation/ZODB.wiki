@@ -21,9 +21,9 @@ Some ideas I've thought about.
 
   - Other ids are external/persistent references.
 
-- When an object id refereded to multiple times internallu, it's
-  wrrapped in an object with properties ``__shared_id__``, with an
-  integer value assigning the id, and ``__shared_value__`` whos valie
+- When an object id references to multiple items internally, it's
+  wrapped in an object with properties ``__shared_id__``, with an
+  integer value assigning the id, and ``__shared_value__`` who's value
   is the shared data,
 
 In this example::
@@ -37,7 +37,7 @@ In this example::
      }
 
  parent
-   A regular property whos value is a persistent reference.
+   A regular property who's value is a persistent reference.
 
  y
    A regular property with a shared list that refers to itself,
