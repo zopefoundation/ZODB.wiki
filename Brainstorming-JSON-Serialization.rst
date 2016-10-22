@@ -1,5 +1,5 @@
 ==============================================================
-Brainstorming JSON and JSON-like (e.g. mshpack) serialization
+Brainstorming JSON and JSON-like (e.g. msgpack) serialization
 ==============================================================
 
 Amongst the challenges:
